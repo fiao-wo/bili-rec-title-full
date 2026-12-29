@@ -1,6 +1,6 @@
 // @id          bili-rec-title-full
 // @name        右侧推荐栏宽度与标题自定义
-// @version     0.4.0
+// @version     0.4.1
 // @description 针对 1080P 开发者使用场景适配：宽窗口下自定义视频页右侧推荐栏宽度，或让右栏随界面缩小持续加宽；并可独立开关推荐标题的完整展开。
 // 作者：-覅我- / fiao-wo · https://github.com/fiao-wo
 
@@ -40,12 +40,17 @@
   ];
 
   var SETTINGS_CSS = [
-    '.bs-rrt { margin: 12px 0 2px; color: var(--ink); }',
-    '.bs-rrt-lead { display: block; margin-bottom: 9px; }',
-    '.bs-rrt-lead strong { display: block; font-size: 13px; font-weight: 600; line-height: 1.4; }',
-    '.bs-rrt-lead span { display: block; margin-top: 4px; max-width: 480px; color: var(--muted); font-size: 11px; line-height: 1.65; }',
+    '.bs-rrt { display: flex; flex-direction: column; gap: 10px; margin: 12px 0 4px; color: var(--ink); }',
+    '.bs-rrt-section { padding: 13px 14px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }',
+    '.bs-rrt-section-head { display: flex; align-items: flex-start; gap: 10px; }',
+    '.bs-rrt-section-icon { display: grid; flex: 0 0 auto; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--field); color: var(--accent); font-size: 12px; font-weight: 700; line-height: 1; }',
+    '.bs-rrt-section--width .bs-rrt-section-icon { font-size: 17px; }',
+    '.bs-rrt-section-copy { flex: 1; min-width: 0; }',
+    '.bs-rrt-section-copy strong { display: block; color: var(--ink); font-size: 13.5px; font-weight: 650; line-height: 1.4; }',
+    '.bs-rrt-section-copy small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; line-height: 1.55; }',
+    '.bs-rrt-section-body { margin-top: 11px; }',
     '.bs-rrt-presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }',
-    '.bs-rrt-choice { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; margin: 0; padding: 10px 11px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }',
+    '.bs-rrt-choice { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; margin: 0; padding: 10px 11px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; background: var(--field); cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }',
     '.bs-rrt-choice:hover { border-color: var(--muted); }',
     '.bs-rrt-choice:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }',
     '.bs-rrt-choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }',
@@ -54,8 +59,8 @@
     '.bs-rrt-copy strong { font-size: 12.5px; font-weight: 600; line-height: 1.35; }',
     '.bs-rrt-copy small { color: var(--muted); font-size: 11px; line-height: 1.4; }',
     '.bs-rrt-choice::after { content: ""; flex: 0 0 auto; width: 15px; height: 15px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 50%; background: transparent; }',
-    '.bs-rrt-choice:has(input:checked)::after { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 3px var(--bg); }',
-    '.bs-rrt-choice--fun { grid-column: 1 / -1; background: linear-gradient(120deg, var(--bg) 45%, var(--field)); }',
+    '.bs-rrt-choice:has(input:checked)::after { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 3px var(--field); }',
+    '.bs-rrt-choice--fun { grid-column: 1 / -1; background: linear-gradient(120deg, var(--field) 45%, var(--bg)); }',
     '.bs-rrt-choice--fun .bs-rrt-copy strong { color: var(--accent); }',
     '.bs-rrt-choice--fun .bs-rrt-copy strong::after { content: "∞"; margin-left: 7px; font-size: 16px; line-height: 1; vertical-align: -1px; }',
     '.bs-rrt-more { margin-top: 10px; border-top: 1px solid var(--line); }',
@@ -70,6 +75,11 @@
     '.bs-rrt-more .plugin-setting .hint { margin-top: 2px; max-width: 390px; }',
     '.bs-rrt-more input[type=number] { width: 88px; box-sizing: border-box; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-size: 12px; text-align: right; }',
     '.bs-rrt-more input[type=number]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }',
+    '.bs-rrt-section--title .plugin-setting { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 0; padding: 0 0 11px; border-bottom: 1px solid var(--line); }',
+    '.bs-rrt-section--title .plugin-setting + .plugin-setting { padding-top: 11px; padding-bottom: 0; border-bottom: 0; }',
+    '.bs-rrt-section--title .plugin-setting > label { font-size: 12.5px; }',
+    '.bs-rrt-section--title .plugin-setting .hint { margin-top: 2px; max-width: 410px; }',
+    '@media (max-width: 520px) { .bs-rrt-presets { grid-template-columns: minmax(0, 1fr); } }',
     '@media (prefers-reduced-motion: reduce) { .bs-rrt-choice { transition: none; } }'
   ].join('\n');
 
@@ -216,32 +226,64 @@
     });
   }
 
+  function makeSettingsSection(kind, iconText, headingText, noteText) {
+    var section = document.createElement('section');
+    section.className = 'bs-rrt-section bs-rrt-section--' + kind;
+    section.setAttribute('aria-label', headingText);
+    var head = document.createElement('div');
+    head.className = 'bs-rrt-section-head';
+    var icon = document.createElement('span');
+    icon.className = 'bs-rrt-section-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = iconText;
+    var copy = document.createElement('span');
+    copy.className = 'bs-rrt-section-copy';
+    var heading = document.createElement('strong');
+    heading.textContent = headingText;
+    var note = document.createElement('small');
+    note.textContent = noteText;
+    copy.append(heading, note);
+    head.append(icon, copy);
+    var body = document.createElement('div');
+    body.className = 'bs-rrt-section-body';
+    section.append(head, body);
+    return { section: section, body: body };
+  }
+
   function decorateSettings(card) {
     if (!card || card.querySelector('.bs-rrt')) return null;
     var rows = card.querySelectorAll('.plugin-setting');
     var numberRow = null;
-    var anchor = null;
+    var titleRow = null;
+    var modeRow = null;
     for (var i = 0; i < rows.length; i++) {
       if (!numberRow && rows[i].querySelector('input[type=number]')) numberRow = rows[i];
-      if (!anchor && rows[i].querySelector('input[type=checkbox]')) anchor = rows[i];
+      if (!titleRow && rows[i].querySelector('input[type=checkbox]')) titleRow = rows[i];
+      if (!modeRow && rows[i].querySelector('select')) modeRow = rows[i];
     }
-    if (!numberRow) return null; // 不是这个插件的卡片，或宿主版本的结构不同：保持原生设置不动。
-    if (!anchor) anchor = rows[0] || numberRow;
+    // 三项分别对应「标题开关 / 标题展开方式 / 右栏宽度」。宿主结构不符时保持原生设置，不做半套重排。
+    if (!numberRow || !titleRow || !modeRow) return null;
     var number = numberRow.querySelector('input[type=number]');
+    var parent = titleRow.parentNode;
 
-    // 用一个注释占住 number 行原来的位置；销毁或宿主重绘时能原样还回去。
-    var placeholder = document.createComment(' bs-rrt-number-row ');
-    numberRow.parentNode.insertBefore(placeholder, numberRow);
+    // 用一个注释占住原设置行的位置；销毁或宿主重绘时按原顺序把三项都还回去。
+    var placeholder = document.createComment(' bs-rrt-settings ');
+    parent.insertBefore(placeholder, titleRow);
 
     var panel = document.createElement('div');
     panel.className = 'bs-rrt';
-    var lead = document.createElement('div');
-    lead.className = 'bs-rrt-lead';
-    var leadTitle = document.createElement('strong');
-    leadTitle.textContent = '右栏宽度';
-    var leadNote = document.createElement('span');
-    leadNote.textContent = '窗口够宽时才拓宽右栏；在此之前保持 B 站原版比例，也不会挤窄主画面。';
-    lead.append(leadTitle, leadNote);
+    var widthSection = makeSettingsSection(
+      'width',
+      '↔',
+      '右侧推荐栏宽度',
+      '只调整推荐栏宽度；与标题是否完整显示互不影响。'
+    );
+    var titleSection = makeSettingsSection(
+      'title',
+      'Aa',
+      '推荐标题',
+      '只处理右侧推荐视频的标题；与推荐栏宽度互不影响。'
+    );
 
     var details = document.createElement('details');
     details.className = 'bs-rrt-more';
@@ -252,7 +294,7 @@
     var group = document.createElement('div');
     group.className = 'bs-rrt-presets';
     group.setAttribute('role', 'radiogroup');
-    group.setAttribute('aria-label', '右栏宽度方案');
+    group.setAttribute('aria-label', '右侧推荐栏宽度方案');
     var radios = [];
     PRESETS.forEach(function (preset) {
       var choice = document.createElement('label');
@@ -286,9 +328,11 @@
       });
     });
 
-    panel.append(lead, group, details);
     details.append(numberRow);
-    anchor.parentNode.insertBefore(panel, anchor);
+    widthSection.body.append(group, details);
+    titleSection.body.append(titleRow, modeRow);
+    panel.append(widthSection.section, titleSection.section);
+    parent.insertBefore(panel, placeholder);
 
     function currentWidthMode() {
       return widthModeFrom(api.settings && typeof api.settings.get === 'function'
@@ -331,8 +375,12 @@
       if (destroyed) return;
       destroyed = true;
       number.removeEventListener('change', handleNumberChange);
-      if (placeholder.parentNode) placeholder.parentNode.insertBefore(numberRow, placeholder);
-      if (placeholder.parentNode) placeholder.remove();
+      if (placeholder.parentNode) {
+        parent.insertBefore(titleRow, placeholder);
+        parent.insertBefore(modeRow, placeholder);
+        parent.insertBefore(numberRow, placeholder);
+        placeholder.remove();
+      }
       if (panel.parentNode) panel.remove();
     }
     return { restore: restore };
