@@ -1,89 +1,50 @@
-# 完整显示推荐标题 · Bili-Space 插件
+# 完整显示推荐标题 v0.2.0 · Bili-Space 插件
 
-把 B 站视频页右侧「接下来播放 / 推荐」卡片的标题从两行截断改成完整换行。默认始终展开，也可以在设置里改成悬停或键盘聚焦时展开。
+作者：**-覅我- / fiao-wo** · GitHub：[fiao-wo](https://github.com/fiao-wo) · [项目仓库](https://github.com/fiao-wo/bili-rec-title-full)
 
-**当前状态（2026-12-28）：** v0.1.0 已在 Bili-Space 1.0.9 的实际客户端中验收通过，并已上架 Bili-Space 内置插件市场。
+B 站视频页右侧的推荐标题默认只显示两行。这个插件把「接下来播放 / 推荐」列表的标题完整展开，并且可以在窗口够宽时自定义右栏宽度。适用于带插件接口的 Bili-Space（1.0.9 实测；1.0.6 及以上提供接口）。
 
-- 源码与发布：<https://github.com/fiao-wo/bili-rec-title-full>
-- 下载：[v0.1.0 Release](https://github.com/fiao-wo/bili-rec-title-full/releases/tag/v0.1.0)
-- 问题反馈：<https://github.com/fiao-wo/bili-rec-title-full/issues>
+插件 ID：`bili-rec-title-full`。单个 JavaScript 文件即可导入，不申请 `native` 权限，不联网、不读账号数据。
 
-![现状与导入插件后的本地预览](preview.png)
+![v0.2.0 在真实 B 站视频页的本地 headless 验证截图（右栏 480 px）](preview-v0.2.png)
 
-## 为什么改缩放没用
+> 上图是加载 Bili-Space 1.0.9 页面样式后的本地 headless 截图，不是 Bili-Space 窗口截图。
 
-B 站视频页的原始样式给右栏标题写了：
+## 功能
 
-```css
-.video-page-card-small .card-box .info .title {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-```
+- **完整显示推荐标题**：解除右栏推荐卡片标题的两行截断，标题按内容自然换行；不动字号、缩略图、UP 主、播放量或其它卡片。
+- **标题显示方式**：「始终展开」（默认）直接显示全文；「悬停 / 键盘聚焦时展开」让列表平时保持紧凑，鼠标移入整张卡片或键盘聚焦标题时再展开。
+- **自定义右栏宽度**：设置项「右栏宽度（px）」范围 **240–640 px**，默认 **320 px**（原生宽度）。改回 320 即完全交还宿主原生布局。
 
-`-webkit-line-clamp: 2` 固定最多两行，缩放页面只会把这两行等比放大，不会多显示一个字。插件只针对右栏推荐列表解除这条截断：
+## 右栏宽度在 v0.2.0 中怎么生效
 
-```css
-.recommend-list-v1 .video-page-card-small .card-box .info .title { ... }
-```
+Bili-Space 1.0.9 的视频页使用双栏网格。在 CSS 视口宽度大于 1060 px 时，插件将右栏设为设置值 `W`，并将整行上限设为 `1800 + max(0, W − 320)` px：
 
-不改字号、缩略图、UP 主、播放量，也不碰推荐列表以外的卡片。
+- `W` 比 320 大：多出的宽度加到右栏，整行上限随之增大，主画面在窗口足够宽时保持 1392 px；窗口还不够宽时整行先贴到可用宽度，主画面会让出空间。
+- `W` 比 320 小：整行上限仍为 1800 px，右栏变窄，省出的空间留给主画面。
+- CSS 视口 ≤1060 px 时保持宿主的上下堆叠；宿主自己的宽屏模式、小窗 / 画中画、全屏不套用宽度覆盖。
+
+例如视口 2133 px、右栏 480 px 时，整行上限 1960 px、主画面 1392 px、两侧各留约 86.5 px 黑边。
+
+## 安装与设置
+
+1. 下载 [bili-rec-title-full.js](bili-rec-title-full.js)。
+2. 打开 Bili-Space 的 **设置 → 扩展插件 → 导入插件…**，选择这个文件并启用。
+3. 在 **设置 → 扩展插件 → 完整显示推荐标题** 卡片中调整「标题显示方式」和「右栏宽度（px）」，保存即时生效。
+4. 禁用或删除插件会同时还原标题截断与原生右栏宽度。
+
+## 已完成的验证
+
+- `node --check` 通过；单元测试覆盖设置默认值、240–640 输入夹紧、无效输入回落、标题与宽度的独立切换，以及 `settings` 广播后的即时重应用。
+- 在 Edge headless 中打开真实 B 站视频页（20 张推荐卡片），注入 Bili-Space 1.0.9 页面 CSS 并执行插件：右栏 480 px 时测了 1060、1440、1864、1920、2133、2400 px 视口，无横向溢出，标题完整展开；240、320、640 px 的几何结果符合上述公式，宽屏模式及 ≤1060 px 原生堆叠不受宽度覆盖影响。
+- **重载后的 Bili-Space 实际客户端验收尚未记录。** 需要在本机重新加载插件后由用户验收。
 
 ## 文件
 
-- `bili-rec-title-full.js`：单个文件插件，可直接导入。
-- `preview.png`：上面那张本地渲染预览。样例来自实际抓取的视频页卡片，缩略图是占位色块；它**不是** Bili-Space 窗口截图。
-- `LICENSE`：MIT 许可证。
+- `bili-rec-title-full.js`：v0.2.0 单文件插件（作者注释只作署名；单文件导入不解析 `@author`）。
+- `preview-v0.2.png`：v0.2.0 真实 B 站页面本地 headless 验证截图。
+- `LICENSE`：MIT © 2026 -覅我- / fiao-wo。
 
-## 安装
+## 说明
 
-**从市场安装：** 打开 Bili-Space 的 **设置 → 扩展插件 → 插件市场**，搜索「完整显示推荐标题」或 `bili-rec-title-full`，一键安装启用。
-
-**从 GitHub Release 安装：** 从 [v0.1.0 Release](https://github.com/fiao-wo/bili-rec-title-full/releases/tag/v0.1.0) 下载 `bili-rec-title-full.js`，再按下面的手动步骤导入。
-
-**手动安装：**
-
-1. 打开 Bili-Space 的 **设置 → 扩展插件 → 导入插件…**（若还没有这个入口，按通知里的版本提示先更新 Bili-Space）。
-2. 选择 `bili-rec-title-full.js`，导入后立即启用，不需要刷新。
-
-在同一个设置页的插件卡片里调整「标题显示方式」；禁用或删除插件会立即还原。
-
-插件只做页面样式注入，不申请 `native` 权限、不联网、不读账号数据，没有定时器或 DOM 监听。
-
-## 两种显示方式
-
-- **始终展开（默认）**：每个推荐标题最多按其内容需要换行，标题、UP 主、播放量顺次向下排。
-- **悬停 / 键盘聚焦时展开**：列表平时仍是紧凑的两行预览；鼠标移入整张卡片，或用 Tab 聚焦标题链接时显示全文，移出或失焦后收起。适合觉得「始终展开」让右栏太长的时候。
-
-## 验证到哪一步
-
-**已经验证：**
-
-- 2026-12-28 在 Bili-Space 1.0.9 的实际客户端中导入启用，用户验收通过，功能实现。
-- `node --check` 通过。
-- 在 Chromium headless 中加载 B 站视频页真实样式表（2026-12-27 抓取，578,916 字节）和页面里的 20 张真实推荐卡片，按 Bili-Space 的宿主行为模拟 `header` / `page` 两个视图、设置读取与 `settings` 广播：
-  - 改动前有 5 条标题被截断（`clientHeight` 38px、`scrollHeight` 57px，即两行放不下三行；其余 15 条本来就能在两行内放下）。
-  - 始终展开后 20/20 标题均为 `display: block`、`-webkit-line-clamp: none`、`overflow: visible`，`clientHeight === scrollHeight`；那 5 条从两行展开为完整三行，UP 主和播放量随之下移，没有重叠。
-  - 在 `.recommend-list-v1` 外放一个相同的卡片作对照，它仍保持两行截断，说明改动只影响推荐列表。
-  - 切换到悬停模式时，所有卡片恢复到改动前的两行；用真实鼠标移动事件悬停目标卡片时只有它展开，移出后收起；对标题链接调用焦点时通过 `:focus-within` 展开，失焦后收起。
-  - 在模拟宿主中从默认值切到悬停再切回始终展开，页面视图都随着 `settings` 事件即时重新应用样式。
-- 读过本机 Bili-Space 1.0.9 的 `assets/plugins.js` 和 `docs/PLUGINS.md`：其中 `api.css`、`api.settings.define/get`、`api.on('settings', …)` 和跨视图广播的行为与插件所用的一致。插件不使用任何未在这些文件里看到的接口。
-
-**已知边界：**
-
-- 这个选择器只覆盖已确认的 `.recommend-list-v1 .video-page-card-small`。如果 B 站改版换了类名，或 Bili-Space 之后的版本覆写了这一区域，需要同步调整选择器；特殊推广卡片（`.video-page-special-card-small`）不在范围内。
-
-## 验收要点
-
-| 场景 | 预期 |
-| --- | --- |
-| 打开任意 B 站视频页，右栏有长标题 | 默认直接看到完整标题，没有省略号截断 |
-| 设置 → 标题显示方式 → 悬停 / 键盘聚焦时展开 | 列表立即恢复两行预览；悬停卡片或 Tab 聚焦标题后显示全文 |
-| 禁用插件 | 立刻恢复原来的两行截断，无需重启或刷新 |
-
-## 许可证
-
-[MIT](LICENSE) © 2026 fiao-wo
+GitHub 主分支当前同步的是 **v0.2.0**。更新的 v0.3.x 版本调整了宽度生效阈值和设置界面，发布后再在此补充；Bili-Space 插件市场和 Release 的更新状态以仓库 Releases 页面为准。
