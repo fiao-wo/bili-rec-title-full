@@ -1,7 +1,7 @@
 // @id          bili-rec-title-full
-// @name        完整显示推荐标题
-// @version     0.2.0
-// @description 完整显示视频页右侧推荐标题，并可在两边留黑时自定义右栏宽度。
+// @name        右侧推荐栏宽度与标题自定义
+// @version     0.4.0
+// @description 针对 1080P 开发者使用场景适配：宽窗口下自定义视频页右侧推荐栏宽度，或让右栏随界面缩小持续加宽；并可独立开关推荐标题的完整展开。
 // 作者：-覅我- / fiao-wo · https://github.com/fiao-wo
 
 (function () {
@@ -22,36 +22,109 @@
   var WIDTH_MIN = 240;
   var WIDTH_MAX = 640;
   var WIDTH_DEFAULT = 320;
+  var ROW_FULL = 1800;
+  var MAIN_WIDTH = 1392;
   var ROW = [
     'html[data-bs-page=video]:not([data-bs-pip=true]):not([data-bs-full=true])',
     ':not([data-bs-wide=true]) :is(.video-container-v1,.video-container-v2)'
   ].join('');
+  var CARD_SELECTOR = '.plugin-card[data-plugin="bili-rec-title-full"]';
+
+  // 设置页只显示这几个方案名；精确像素数收在 details 的「自定义宽度」里。
+  var PRESETS = [
+    { width: 320, name: '原版比例', description: '保持 B 站默认布局' },
+    { width: 400, name: '轻量加宽', description: '右栏比默认稍宽一点' },
+    { width: 480, name: '舒适宽栏', description: '推荐内容更好读' },
+    { width: 600, name: '超大宽栏', description: '给推荐栏更多空间' },
+    { width: 'unlimited', name: '无上限', description: '界面缩得越小，右栏越宽，多出来的空间全给它', fun: true }
+  ];
+
+  var SETTINGS_CSS = [
+    '.bs-rrt { margin: 12px 0 2px; color: var(--ink); }',
+    '.bs-rrt-lead { display: block; margin-bottom: 9px; }',
+    '.bs-rrt-lead strong { display: block; font-size: 13px; font-weight: 600; line-height: 1.4; }',
+    '.bs-rrt-lead span { display: block; margin-top: 4px; max-width: 480px; color: var(--muted); font-size: 11px; line-height: 1.65; }',
+    '.bs-rrt-presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }',
+    '.bs-rrt-choice { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; margin: 0; padding: 10px 11px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }',
+    '.bs-rrt-choice:hover { border-color: var(--muted); }',
+    '.bs-rrt-choice:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }',
+    '.bs-rrt-choice:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }',
+    '.bs-rrt-choice input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }',
+    '.bs-rrt-copy { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }',
+    '.bs-rrt-copy strong { font-size: 12.5px; font-weight: 600; line-height: 1.35; }',
+    '.bs-rrt-copy small { color: var(--muted); font-size: 11px; line-height: 1.4; }',
+    '.bs-rrt-choice::after { content: ""; flex: 0 0 auto; width: 15px; height: 15px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 50%; background: transparent; }',
+    '.bs-rrt-choice:has(input:checked)::after { border-color: var(--accent); background: var(--accent); box-shadow: inset 0 0 0 3px var(--bg); }',
+    '.bs-rrt-choice--fun { grid-column: 1 / -1; background: linear-gradient(120deg, var(--bg) 45%, var(--field)); }',
+    '.bs-rrt-choice--fun .bs-rrt-copy strong { color: var(--accent); }',
+    '.bs-rrt-choice--fun .bs-rrt-copy strong::after { content: "∞"; margin-left: 7px; font-size: 16px; line-height: 1; vertical-align: -1px; }',
+    '.bs-rrt-more { margin-top: 10px; border-top: 1px solid var(--line); }',
+    '.bs-rrt-more[hidden] { display: none; }',
+    '.bs-rrt-more > summary { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 10px 0 4px; list-style: none; color: var(--muted); font-size: 12px; line-height: 1.5; cursor: pointer; user-select: none; }',
+    '.bs-rrt-more > summary::-webkit-details-marker { display: none; }',
+    '.bs-rrt-more > summary::before { display: inline-grid; place-items: center; width: 14px; height: 14px; box-sizing: border-box; border: 1px solid var(--line); border-radius: 50%; content: "+"; font-size: 11px; line-height: 1; }',
+    '.bs-rrt-more[open] > summary::before { content: "−"; }',
+    '.bs-rrt-more > summary:hover { color: var(--ink); }',
+    '.bs-rrt-more .plugin-setting { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 0; padding: 7px 0 8px; border-bottom: 0; }',
+    '.bs-rrt-more .plugin-setting > label { font-size: 12px; }',
+    '.bs-rrt-more .plugin-setting .hint { margin-top: 2px; max-width: 390px; }',
+    '.bs-rrt-more input[type=number] { width: 88px; box-sizing: border-box; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-size: 12px; text-align: right; }',
+    '.bs-rrt-more input[type=number]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }',
+    '@media (prefers-reduced-motion: reduce) { .bs-rrt-choice { transition: none; } }'
+  ].join('\n');
 
   if (api.view === 'header') {
     // 设置项只能在常驻顶栏视图里声明，设置页才读得到。
+    // 字段类型必须是 Bili-Space 认识的 toggle / select / number，界面润色交给 shell 里的装饰。
     api.settings.define([
+      {
+        key: 'titleEnabled',
+        label: '完整显示推荐标题',
+        hint: '关闭后恢复 B 站原本的两行截断；右栏宽度仍单独生效。',
+        type: 'toggle',
+        default: true
+      },
       {
         key: 'mode',
         label: '标题显示方式',
-        hint: '“始终展开”最直接；想保持右侧列表紧凑，可改用“悬停展开”。',
+        hint: '“始终展开”直接看全文；“悬停时展开”让列表更紧凑。',
         type: 'select',
         options: [
           { value: 'always', label: '始终展开' },
-          { value: 'hover', label: '悬停 / 键盘聚焦时展开' }
+          { value: 'hover', label: '悬停时展开' }
         ],
         default: 'always'
       },
       {
         key: 'rightWidth',
-        label: '右栏宽度（px）',
-        hint: '320 是原生宽度；240–640 可调。加宽时优先加宽整行，不挤压主画面；≤1060px 窄屏和宽屏模式保持原样。',
+        label: '像素宽度（px）',
+        hint: '240–640 px，默认 320 px；只有窗口够宽时才生效，不会挤窄主画面。',
         type: 'number',
         default: WIDTH_DEFAULT,
         min: WIDTH_MIN,
         max: WIDTH_MAX
       }
     ]);
+    enhanceSettings();
     return;
+  }
+
+  function cleanWidth(raw) {
+    if (raw === undefined || raw === null || String(raw).trim() === '') return WIDTH_DEFAULT;
+    var value = Number(raw);
+    if (!isFinite(value)) return WIDTH_DEFAULT;
+    return Math.round(Math.min(WIDTH_MAX, Math.max(WIDTH_MIN, value)));
+  }
+
+  function readWidth() {
+    var raw = api.settings && typeof api.settings.get === 'function'
+      ? api.settings.get('rightWidth')
+      : undefined;
+    return cleanWidth(raw);
+  }
+
+  function widthModeFrom(raw) {
+    return raw === 'unlimited' ? 'unlimited' : 'fixed';
   }
 
   function titleCssFor(mode) {
@@ -72,24 +145,15 @@
     ].join('\n');
   }
 
-  function readWidth() {
-    var raw = api.settings && typeof api.settings.get === 'function'
-      ? api.settings.get('rightWidth')
-      : undefined;
-    if (raw === undefined || raw === null || String(raw).trim() === '') return WIDTH_DEFAULT;
-    var value = Number(raw);
-    if (!isFinite(value)) return WIDTH_DEFAULT;
-    return Math.round(Math.min(WIDTH_MAX, Math.max(WIDTH_MIN, value)));
-  }
-
   function widthCssFor(width) {
-    // Bili-Space 原布局封顶 1800px，左右各 32px 内边距，主栏 / 间距 / 右栏为 1392 / 24 / 320。
-    // 右栏比 320 宽出的部分由整行上限接住，主栏保持 1392；比 320 窄时上限不变，省出的空间给主栏。
-    // 只在 Bili-Space 的双栏区间覆盖；≤1060px 自动回到原生上下堆叠，宽屏模式交给宿主自己的布局。
-    var rowMax = 1800 + Math.max(0, width - WIDTH_DEFAULT);
+    // Bili-Space 原布局封顶 1800px：左右各 32px 内边距，主栏 / 间距 / 右栏为 1392 / 24 / 320。
+    // 右栏目标宽度为 W 时，整行最大可以到 1800 + max(0, W - 320)，主栏仍保持 1392。
+    // 窗口还没这么宽时完全不覆盖：先维持原版比例，等窗口够宽、能容纳 W 且不挤窄主画面才生效。
+    var rowMax = ROW_FULL + Math.max(0, width - WIDTH_DEFAULT);
+    var activeFrom = Math.max(ROW_FULL, rowMax);
     return [
-      '/* 右栏宽度：沿用 Bili-Space 的 24px 栏距和两侧 clamp() 内边距，只替换轨道宽度与整行上限。 */',
-      '@media (min-width: 1061px) {',
+      '/* 右栏宽度：只有整行达到上限、两侧开始留黑时才覆盖；到达前保持 B 站原版比例。 */',
+      '@media (min-width: ' + activeFrom + 'px) {',
       '  ' + ROW + ' {',
       '    grid-template-columns: minmax(0, 1fr) ' + width + 'px !important;',
       '    max-width: ' + rowMax + 'px !important;',
@@ -98,12 +162,180 @@
     ].join('\n');
   }
 
+  function unlimitedWidthCss() {
+    // 从 B 站原生整行上限 1800px 起接管：主画面保持 1392px，右栏拿走余下的全部宽度。
+    // 视口 1800px 时右栏正好 320px，与原生布局无缝衔接；再宽或继续缩小界面时右栏才会持续变宽。
+    return [
+      '/* 右栏无上限：达到原生整行上限后，主画面保持 1392px，余下的宽度全部交给右栏。 */',
+      '@media (min-width: ' + ROW_FULL + 'px) {',
+      '  ' + ROW + ' {',
+      '    grid-template-columns: minmax(0, ' + MAIN_WIDTH + 'px) minmax(0, 1fr) !important;',
+      '    max-width: none !important;',
+      '    width: 100% !important;',
+      '    margin-left: 0 !important;',
+      '    margin-right: 0 !important;',
+      '  }',
+      '}'
+    ].join('\n');
+  }
+
   function apply() {
-    // 页面视图没有设置 schema，未保存过设置时 get 会返回 undefined，所以这里也兜底到 always。
-    var mode = api.settings && api.settings.get('mode') === 'hover' ? 'hover' : 'always';
+    var getSetting = api.settings && typeof api.settings.get === 'function'
+      ? api.settings.get
+      : function () { return undefined; };
+    // 页面视图没有设置 schema，未保存过设置时 get 会返回 undefined。
+    // 标题开关默认开启，旧版保存的 mode / rightWidth 原样沿用；关掉标题时仍保留宽度功能。
+    var titleEnabled = getSetting('titleEnabled') !== false;
+    var mode = getSetting('mode') === 'hover' ? 'hover' : 'always';
     var width = readWidth();
-    // 320 是宿主原生宽度：不加覆盖，升级 Bili-Space 后默认布局仍完全由宿主控制。
-    api.css(width === WIDTH_DEFAULT ? titleCssFor(mode) : titleCssFor(mode) + '\n' + widthCssFor(width));
+    var widthMode = widthModeFrom(getSetting('widthMode'));
+    var css = [];
+    if (titleEnabled) css.push(titleCssFor(mode));
+    if (widthMode === 'unlimited') {
+      css.push(unlimitedWidthCss());
+    } else if (width !== WIDTH_DEFAULT) {
+      // 320 是宿主原生宽度：不加覆盖，升级 Bili-Space 后默认布局仍完全由宿主控制。
+      css.push(widthCssFor(width));
+    }
+    api.css(css.join('\n'));
+  }
+
+  // ---- 设置页的简单方案选择：用 shellCss + watch 装饰 Bili-Space 自己渲染的插件卡片。 ----
+  // 固定方案只持久化 rightWidth；「无上限」额外用 widthMode 记住，切换回任意固定方案时恢复原宽度。
+  function enhanceSettings() {
+    if (typeof document === 'undefined' || typeof api.shellCss !== 'function' ||
+        typeof api.watch !== 'function' || typeof api.on !== 'function') return;
+    var decorations = [];
+    api.shellCss(SETTINGS_CSS);
+    api.watch(CARD_SELECTOR, function (card) {
+      var decoration = decorateSettings(card);
+      if (decoration) decorations.push(decoration);
+    }, 'shell');
+    api.on('destroy', function () {
+      while (decorations.length) decorations.pop().restore();
+    });
+  }
+
+  function decorateSettings(card) {
+    if (!card || card.querySelector('.bs-rrt')) return null;
+    var rows = card.querySelectorAll('.plugin-setting');
+    var numberRow = null;
+    var anchor = null;
+    for (var i = 0; i < rows.length; i++) {
+      if (!numberRow && rows[i].querySelector('input[type=number]')) numberRow = rows[i];
+      if (!anchor && rows[i].querySelector('input[type=checkbox]')) anchor = rows[i];
+    }
+    if (!numberRow) return null; // 不是这个插件的卡片，或宿主版本的结构不同：保持原生设置不动。
+    if (!anchor) anchor = rows[0] || numberRow;
+    var number = numberRow.querySelector('input[type=number]');
+
+    // 用一个注释占住 number 行原来的位置；销毁或宿主重绘时能原样还回去。
+    var placeholder = document.createComment(' bs-rrt-number-row ');
+    numberRow.parentNode.insertBefore(placeholder, numberRow);
+
+    var panel = document.createElement('div');
+    panel.className = 'bs-rrt';
+    var lead = document.createElement('div');
+    lead.className = 'bs-rrt-lead';
+    var leadTitle = document.createElement('strong');
+    leadTitle.textContent = '右栏宽度';
+    var leadNote = document.createElement('span');
+    leadNote.textContent = '窗口够宽时才拓宽右栏；在此之前保持 B 站原版比例，也不会挤窄主画面。';
+    lead.append(leadTitle, leadNote);
+
+    var details = document.createElement('details');
+    details.className = 'bs-rrt-more';
+    var summary = document.createElement('summary');
+    summary.textContent = '自定义宽度（px）';
+    details.append(summary);
+
+    var group = document.createElement('div');
+    group.className = 'bs-rrt-presets';
+    group.setAttribute('role', 'radiogroup');
+    group.setAttribute('aria-label', '右栏宽度方案');
+    var radios = [];
+    PRESETS.forEach(function (preset) {
+      var choice = document.createElement('label');
+      choice.className = 'bs-rrt-choice' + (preset.fun ? ' bs-rrt-choice--fun' : '');
+      var radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'bs-rrt-width';
+      radio.value = String(preset.width);
+      var copy = document.createElement('span');
+      copy.className = 'bs-rrt-copy';
+      var name = document.createElement('strong');
+      name.textContent = preset.name;
+      var description = document.createElement('small');
+      description.textContent = preset.description;
+      copy.append(name, description);
+      choice.append(radio, copy);
+      group.append(choice);
+      radios.push(radio);
+      radio.addEventListener('change', function () {
+        if (!radio.checked) return;
+        if (preset.width === 'unlimited') {
+          details.open = false;
+          if (currentWidthMode() !== 'unlimited') api.settings.set('widthMode', 'unlimited');
+          return;
+        }
+        if (currentWidthMode() === 'unlimited') api.settings.set('widthMode', 'fixed');
+        number.value = String(preset.width);
+        details.open = false;
+        // 走宿主原生 number 输入框的 change 路径：保存、广播和“已保存”提示都由宿主负责。
+        number.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    });
+
+    panel.append(lead, group, details);
+    details.append(numberRow);
+    anchor.parentNode.insertBefore(panel, anchor);
+
+    function currentWidthMode() {
+      return widthModeFrom(api.settings && typeof api.settings.get === 'function'
+        ? api.settings.get('widthMode')
+        : undefined);
+    }
+
+    function syncFromWidth(rawValue, rawMode) {
+      var width = cleanWidth(rawValue);
+      var unlimited = widthModeFrom(arguments.length > 1 ? rawMode : currentWidthMode()) === 'unlimited';
+      number.value = String(width);
+      details.hidden = unlimited;
+      if (unlimited) details.open = false;
+      var matched = false;
+      for (var j = 0; j < radios.length; j++) {
+        var isInfinite = radios[j].value === 'unlimited';
+        var on = unlimited ? isInfinite : (!isInfinite && Number(radios[j].value) === width);
+        radios[j].checked = on;
+        if (on) matched = true;
+      }
+      // 当前是手填的其它数值时，自动展开高级区域，避免看起来“没有选中任何方案”。
+      if (!unlimited && !matched) details.open = true;
+      return width;
+    }
+
+    function handleNumberChange() {
+      syncFromWidth(number.value, currentWidthMode());
+    }
+    function handleSettings(values) {
+      syncFromWidth(values && values.rightWidth, values && values.widthMode);
+    }
+
+    number.addEventListener('change', handleNumberChange);
+    api.on('settings', handleSettings);
+    details.open = false;
+    syncFromWidth(readWidth());
+
+    var destroyed = false;
+    function restore() {
+      if (destroyed) return;
+      destroyed = true;
+      number.removeEventListener('change', handleNumberChange);
+      if (placeholder.parentNode) placeholder.parentNode.insertBefore(numberRow, placeholder);
+      if (placeholder.parentNode) placeholder.remove();
+      if (panel.parentNode) panel.remove();
+    }
+    return { restore: restore };
   }
 
   apply();
