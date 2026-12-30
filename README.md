@@ -1,15 +1,20 @@
 # 右侧推荐栏宽度与标题自定义 · Bili-Space 插件
 
+> [!WARNING]
+> **已归档 / 已停止维护。** 本项目是旧版 Bili-Space 的客户端插件，只依赖旧版插件接口；**Bili-Space 重制版不再兼容这类网页插件**。
+>
+> 请勿在 Bili-Space 重制版中安装。后续维护已迁移为独立的 Microsoft Edge 扩展 **[bili-web-enhancer](https://github.com/fiao-wo/bili-web-enhancer)**。这里的源码、Release 与设置说明仅作为旧版记录保留，不再更新。
+
 作者：**-覅我- / fiao-wo** · GitHub：[fiao-wo](https://github.com/fiao-wo) · 插件 ID：`bili-rec-title-full`
 
-> **针对 1080P 开发者使用场景适配。** 当前方案、档位与阈值主要围绕开发者日常的 1080P 显示与缩放环境整理；4K、超宽屏、竖屏或特殊缩放比例尚未逐一验收。如有新的适配需求，欢迎到 [Issues](https://github.com/fiao-wo/bili-rec-title-full/issues) 提给开发者。
+> **旧版范围：** 以下功能与像素阈值只针对旧版 Bili-Space 的桌面实现；它们不是 Bili-Space 重制版或 Edge 扩展的行为说明。替代项目 [bili-web-enhancer](https://github.com/fiao-wo/bili-web-enhancer) 是独立维护的代码库，不依赖 Bili-Space 客户端。
 
 在 B 站视频页右侧，这个 Bili-Space 插件提供两个**互不影响**的功能区：
 
 - **右侧推荐栏宽度**：窗口够宽后，直接点选「原版比例 / 轻量加宽 / 舒适宽栏 / 超大宽栏 / 无上限 ∞」；具体的 240–640 px 数值收在展开项里。
 - **推荐标题**：独立开关是否完整显示推荐视频标题，以及选择「始终展开」或「悬停 / 键盘聚焦时展开」。
 
-插件不申请 `native` 权限，不联网、不读账号数据。当前 GitHub 主分支与最新 Release 为 **v0.4.1**；历史稳定版 [v0.2.0](https://github.com/fiao-wo/bili-rec-title-full/releases/tag/v0.2.0) 继续保留。插件市场由作者另行上传，本次只更新 GitHub。
+旧版插件不申请 `native` 权限，不联网、不读账号数据。此 GitHub 仓库的最终版本为 **v0.4.1**；历史版本 [v0.2.0](https://github.com/fiao-wo/bili-rec-title-full/releases/tag/v0.2.0) 也仅作记录保留。旧插件市场的上架状态不再维护，重制版市场不是本项目的发布渠道。
 
 ## 设置界面（v0.4.1）
 
@@ -79,6 +84,9 @@ Bili-Space 1.0.9 的原生双栏在整行达到 1800 px 后不再变宽：主画
 
 ## 安装与更新
 
+> [!IMPORTANT]
+> 以下步骤仅适用于仍能运行旧版 Bili-Space 插件接口的环境，不适用于 Bili-Space 重制版。需要继续使用相关功能请前往 [bili-web-enhancer](https://github.com/fiao-wo/bili-web-enhancer)。
+
 **手动安装：**
 
 1. 下载本仓库 / Release 的 `bili-rec-title-full.js`。
@@ -107,4 +115,4 @@ Bili-Space 1.0.9 的原生双栏在整行达到 1800 px 后不再变宽：主画
 
 [MIT](LICENSE) © 2026 -覅我- / fiao-wo
 
-有新的使用需求、分辨率 / 缩放适配建议或问题时，请到 [GitHub Issues](https://github.com/fiao-wo/bili-rec-title-full/issues) 提给开发者。
+本项目已归档，不再受理新的功能需求或适配请求。替代项目是 [bili-web-enhancer](https://github.com/fiao-wo/bili-web-enhancer)。
